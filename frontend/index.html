@@ -1,0 +1,82 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Face Emotion Detection — Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; display:flex; flex-direction:column; align-items:center; padding:20px; }
+    video { border:1px solid #ccc; border-radius:6px; }
+    canvas { display:none; }
+    #result { margin-top:12px; font-size:20px; font-weight:600; }
+    #box { position:relative; display:inline-block; }
+  </style>
+</head>
+<body>
+  <h2>Face Emotion Detection (Demo)</h2>
+  <p>Allow webcam, then click <b>Capture</b>. The snapshot is sent to the Flask server for emotion prediction.</p>
+
+  <div id="box">
+    <video id="video" width="480" height="360" autoplay></video>
+    <canvas id="canvas" width="480" height="360"></canvas>
+  </div>
+
+  <div style="margin-top:10px;">
+    <button id="capture">Capture</button>
+    <button id="stop">Stop Camera</button>
+  </div>
+
+  <div id="result">Prediction: —</div>
+
+<script>
+async function initCamera() {
+  const video = document.getElementById('video');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    video.srcObject = stream;
+    window._stream = stream;
+  } catch (e) {
+    alert('Could not access camera: ' + e);
+  }
+}
+
+function stopCamera() {
+  if (window._stream) {
+    window._stream.getTracks().forEach(t => t.stop());
+    window._stream = null;
+  }
+}
+
+async function captureAndSend() {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+  document.getElementById('result').innerText = 'Predicting...';
+
+  try {
+    const res = await fetch('http://127.0.0.1:5000/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl })
+    });
+    const j = await res.json();
+    if (j.error) {
+      document.getElementById('result').innerText = 'Error: ' + j.error;
+    } else {
+      document.getElementById('result').innerText = 'Prediction: ' + j.emotion;
+    }
+  } catch (e) {
+    document.getElementById('result').innerText = 'Request failed: ' + e;
+  }
+}
+
+document.getElementById('capture').addEventListener('click', captureAndSend);
+document.getElementById('stop').addEventListener('click', stopCamera);
+
+initCamera();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+
+Face Emotion Detection — Demo Project
+------------------------------------
+
+What's included:
+- backend/: Flask server that accepts base64 images at /predict and returns an emotion label.
+- frontend/: Simple HTML page that captures webcam images and sends them to backend.
+- backend/model/: place your pretrained Keras model here (emotion_model.h5). If not present, the server uses a fallback heuristic predictor.
+
+Quick start:
+
+1) (Recommended) Create a Python virtual environment
+   python -m venv venv
+   On Windows: venv\Scripts\activate
+   On Linux/Mac: source venv/bin/activate
+
+2) Install dependencies
+   pip install -r backend/requirements.txt
+   NOTE: tensorflow is optional; if you want to use a real Keras model, install tensorflow.
+   Example: pip install tensorflow pillow opencv-python flask
+
+3) (Optional) Place a pretrained Keras model
+   - If you have a trained model that accepts 48x48 grayscale faces and outputs 7 probabilities
+     place the file as: backend/model/emotion_model.h5
+   - The expected label order in this demo is: Angry,Disgust,Fear,Happy,Sad,Surprise,Neutral
+   - If you do not have a model, the server will run with a fallback predictor.
+
+4) Run the Flask server
+   cd backend
+   python app.py
+   The server will start at http://127.0.0.1:5000
+
+5) Open the frontend
+   Open frontend/index.html in your browser (double-click) or serve it from a small http server.
+   Click Allow for camera, then Capture -> the snapshot will be sent to the backend for prediction.
+
+Notes & Next steps:
+- For real accuracy, train a CNN on the FER2013 dataset or use a pre-trained emotion model.
+- You can also extend the frontend to draw bounding boxes using the 'box' returned by /predict.
+- If using a remote server, change the fetch URL in frontend/index.html to point to your server.

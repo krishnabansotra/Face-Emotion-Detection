@@ -1,0 +1,5 @@
+flask
+numpy
+opencv-python
+tensorflow>=2.0.0; extra == "tf"  # optional if you want to load a Keras model
+pillow
